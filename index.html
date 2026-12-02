@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unicorn Walk Tracker</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Unicorn Walks">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--page:rgb(246 224 214 / .1);--bg:#f6e0d6;--ink:#2a2130;--mute:#645b69;--line:#e2c8c3;--teal:#9e3a70;--on:#fff;--tint:#e2d1ed;--tint2:#cdb4d6;--card:#fbfaf9;--pink:#de79a6;--orchid:#cba3d2;--sky:#c4d6ee;--peach:#f6e0d6;--mauve:#dbc9c8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){--page:#1d1722;--bg:#1d1722;--ink:#f4eaf3;--mute:#b5a5b3;--line:#3a2f3d;--teal:#e79bc0;--on:#2a1428;--tint:#2b2231;--tint2:#4a3a55;--card:#251d2a;color-scheme:dark}}
+:root[data-theme="dark"]{--page:#1d1722;--bg:#1d1722;--ink:#f4eaf3;--mute:#b5a5b3;--line:#3a2f3d;--teal:#e79bc0;--on:#2a1428;--tint:#2b2231;--tint2:#4a3a55;--card:#251d2a;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--page);color:var(--ink);font:400 16px/1.5 Outfit,system-ui,sans-serif}
+main{max-width:520px;margin:0 auto;padding:28px 22px 60px}
+h1,h2{font-family:'Bebas Neue',Impact,sans-serif;font-weight:400;margin:0;letter-spacing:.01em;line-height:.95}
+h1{font-size:64px}
+#today-label{margin-bottom:28px}
+h2{font-size:34px}
+.sub{color:var(--mute);margin:8px 0 0}
+section{padding:30px 0;border-top:1px solid var(--line)}
+.head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:18px}
+.meta{color:var(--mute);font-size:14px}
+.big{font-family:'Bebas Neue',Impact,sans-serif;font-size:96px;line-height:.9}
+.big small{font-size:36px;color:var(--mute)}
+.track{height:14px;border-radius:7px;background:var(--tint);overflow:hidden;margin:14px 0 8px}
+.fill{height:100%;background:linear-gradient(90deg,var(--peach),var(--pink),var(--orchid),var(--sky));border-radius:7px;transition:width .4s}
+.msg{font-weight:500}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px}
+label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mute)}
+label.full{grid-column:1/-1}
+input{font:inherit;font-size:17px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;width:100%;min-width:0}
+input:focus-visible,button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.btn{grid-column:1/-1;font:600 17px Outfit,sans-serif;background:var(--teal);color:var(--on);border:0;border-radius:14px;padding:15px;cursor:pointer}
+form[hidden]{display:none}
+.log{width:100%;margin-top:22px}
+.ghost{background:none;color:var(--mute);border:1px solid var(--line)}
+.chips{display:flex;gap:8px;grid-column:1/-1;flex-wrap:wrap}
+.chip{font:500 14px Outfit,sans-serif;background:var(--tint);color:var(--teal);border:0;border-radius:20px;padding:8px 14px;cursor:pointer}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.stat .v{font-family:'Bebas Neue',Impact,sans-serif;font-size:40px;line-height:1}
+.stat .l{color:var(--mute);font-size:14px}
+.dow,.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;justify-items:center}
+.dow span{font-size:13px;color:var(--mute);font-weight:500}
+.dow{margin-bottom:8px}
+.day{width:100%;max-width:46px;aspect-ratio:1;border-radius:50%;border:2px solid transparent;background:var(--tint);color:var(--teal);font:600 15px Outfit,sans-serif;cursor:pointer;padding:0}
+.day.part{background:var(--bg);border-color:var(--tint2)}
+.day.hit{background:linear-gradient(135deg,var(--pink),var(--orchid) 55%,var(--sky));color:#2e1a2b}
+.day.future{opacity:.35;cursor:default}
+.day.today{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink)}
+.row{display:grid;grid-template-columns:36px 1fr 52px;gap:12px;align-items:center;margin:10px 0;font-size:15px}
+.row .bar{height:12px;border-radius:6px;background:var(--tint);position:relative}
+.row .bar i{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--tint2)}
+.row .bar i.ok{background:linear-gradient(90deg,var(--pink),var(--orchid),var(--sky))}
+.row .bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink);opacity:.35}
+.row .m{text-align:right;color:var(--mute)}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 0;border-bottom:1px solid var(--line)}
+li .t{font-weight:600}
+li .d{color:var(--mute);font-size:14px}
+li button{background:none;border:0;color:var(--mute);font:500 14px Outfit,sans-serif;cursor:pointer;padding:8px}
+.empty{color:var(--mute)}
+.banner{margin:20px 0 0;padding:16px 18px;border-radius:16px;background:linear-gradient(135deg,var(--pink),var(--orchid) 55%,var(--sky));color:#2e1a2b;font-weight:600}
+.banner b{display:block;font:400 32px/1 'Bebas Neue',Impact,sans-serif;letter-spacing:.01em}
+.group{margin:22px 0 10px;font-weight:600;color:var(--mute);font-size:14px}
+.badges{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.badge{display:flex;flex-direction:column;gap:2px;text-align:left;font:inherit;color:var(--ink);background:var(--tint);border:2px solid var(--pink);border-radius:16px;padding:14px;cursor:pointer}
+.badge .e{font-size:30px;line-height:1.1}
+.badge .n{font-weight:600}
+.badge .r{font-size:13px;color:var(--mute)}
+.badge.locked{background:transparent;border:2px dashed var(--tint2)}
+.badge.locked .e{filter:grayscale(1);opacity:.45}
+.badge.locked .n{color:var(--mute)}
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;width:min(360px,calc(100% - 32px));display:flex;gap:14px;align-items:center;background:var(--ink);color:var(--on);padding:14px 18px;border-radius:16px;font-size:15px;line-height:1.35;animation:rise .35s ease-out}
+.toast .e{font-size:30px}
+@keyframes rise{from{transform:translate(-50%,24px);opacity:0}to{transform:translate(-50%,0);opacity:1}}
+.spark{position:fixed;z-index:19;pointer-events:none;font-size:22px;animation:fly 1.4s ease-out forwards}
+@keyframes fly{from{transform:translate(0,0) scale(.4);opacity:1}to{transform:translate(var(--dx),var(--dy)) scale(1.1) rotate(160deg);opacity:0}}
+@media (prefers-reduced-motion:reduce){.spark{display:none}.toast{animation:none}}
+</style>
+</head>
+<body>
+<main>
+  <h1>30 minutes,<br>every day. <span aria-hidden="true">🦄</span></h1>
+  <p class="sub" id="today-label"></p>
+  <div class="banner" id="banner" hidden></div>
+
+  <section id="today">
+    <div class="head"><h2>Today</h2><span class="meta" id="streak-meta"></span></div>
+    <div class="big"><span id="t-min">0</span><small> / 30 min</small></div>
+    <div class="track"><div class="fill" id="t-fill" style="width:0"></div></div>
+    <div class="msg" id="t-msg"></div>
+
+    <button type="button" class="btn log" id="open-btn" aria-expanded="false" aria-controls="f">Log today</button>
+
+    <form id="f" hidden>
+      <div class="chips" aria-label="Quick add">
+        <button type="button" class="chip" data-m="15">+15 min</button>
+        <button type="button" class="chip" data-m="30">+30 min</button>
+        <button type="button" class="chip" data-m="45">+45 min</button>
+        <button type="button" class="chip" data-m="60">+60 min</button>
+      </div>
+      <label>Minutes<input id="f-min" type="number" min="1" max="600" inputmode="numeric" placeholder="35" required></label>
+      <label>Distance in km (optional)<input id="f-km" type="number" min="0" max="200" step="0.1" inputmode="decimal" placeholder="2.5"></label>
+      <label class="full">Date<input id="f-date" type="date" required></label>
+      <button class="btn" type="submit">Log walk</button>
+      <button class="btn ghost" type="button" id="cancel">Cancel</button>
+    </form>
+  </section>
+
+  <section>
+    <div class="head"><h2>Streak and totals</h2></div>
+    <div class="stats">
+      <div class="stat"><div class="v" id="s-streak">0</div><div class="l">day streak</div></div>
+      <div class="stat"><div class="v" id="s-days">0</div><div class="l" id="s-days-l">days hit this month</div></div>
+      <div class="stat"><div class="v" id="s-time">0h</div><div class="l">walked this month</div></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="head"><h2 id="m-title">Month</h2><span class="meta">Tap a day to log it</span></div>
+    <div class="dow"><span>S</span><span>M</span><span>T</span><span>W</span><span>T</span><span>F</span><span>S</span></div>
+    <div class="cal" id="cal"></div>
+  </section>
+
+  <section>
+    <div class="head"><h2>Milestones</h2><span class="meta" id="ms-meta"></span></div>
+    <p class="sub" style="margin:-8px 0 0">Tap any badge to see its celebration.</p>
+    <div class="group">Streaks</div><div class="badges" id="b-streak"></div>
+    <div class="group">Distance</div><div class="badges" id="b-dist"></div>
+    <div class="group">Whole month</div><div class="badges" id="b-month"></div>
+  </section>
+
+  <section>
+    <div class="head"><h2>This week</h2><span class="meta" id="w-meta"></span></div>
+    <div id="week"></div>
+  </section>
+
+  <section>
+    <div class="head"><h2>Recent walks</h2></div>
+    <ul id="list"></ul>
+  </section>
+</main>
+
+<script>
+(function(){
+  var GOAL = 30, KEY = 'walk-tracker-v1', walks = [];
+  var memory = null;
+  function load(){
+    try { var r = localStorage.getItem(KEY); walks = r ? JSON.parse(r) : []; if(!Array.isArray(walks)) walks = []; }
+    catch(e){ walks = memory || []; }
+  }
+  function save(){
+    memory = walks;
+    try { localStorage.setItem(KEY, JSON.stringify(walks)); } catch(e){}
+  }
+  function iso(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+  function parse(s){ var p = s.split('-'); return new Date(+p[0], +p[1]-1, +p[2]); }
+  function fmt(m){ var h = Math.floor(m/60), r = m%60; return h ? (h+'h '+(r?r+'m':'')).trim() : r+'m'; }
+  function $(id){ return document.getElementById(id); }
+
+  var STREAKS = [[3,'🐴','Little trot'],[7,'🌈','Rainbow trail'],[14,'⭐','Magic mane'],[30,'🦄','Full unicorn']];
+  var DIST = [[25,'🌸','Meadow miles'],[50,'☁️','Cloud hopper'],[100,'🌟','Starlight stride'],[200,'💎','Crystal horn']];
+  var ALL = [];
+  STREAKS.forEach(function(b){ ALL.push({id:'s'+b[0],e:b[1],n:b[2],r:b[0]+' days in a row'}); });
+  DIST.forEach(function(b){ ALL.push({id:'d'+b[0],e:b[1],n:b[2],r:b[0]+' km walked in total'}); });
+  ALL.push({id:'m1',e:'👑',n:'Challenge complete',r:'30+ minutes every day of a month'});
+
+  function stats(t){
+    var dates = Object.keys(t).filter(function(k){ return t[k] >= GOAL; }).sort(), best = 0, run = 0, prev = null, months = {};
+    dates.forEach(function(ds){
+      var d = parse(ds);
+      if (prev && Math.round((d - prev)/864e5) === 1) run++; else run = 1;
+      if (run > best) best = run;
+      prev = d;
+      var mk = ds.slice(0,7); months[mk] = (months[mk]||0) + 1;
+    });
+    var done = 0;
+    Object.keys(months).forEach(function(mk){ var p = mk.split('-'); if (months[mk] === new Date(+p[0], +p[1], 0).getDate()) done++; });
+    var km = 0; walks.forEach(function(w){ km += w.km || 0; });
+    return {best: best, km: Math.round(km*10)/10, months: done};
+  }
+  function unlocked(s){
+    var u = {};
+    STREAKS.forEach(function(b){ if (s.best >= b[0]) u['s'+b[0]] = 1; });
+    DIST.forEach(function(b){ if (s.km >= b[0]) u['d'+b[0]] = 1; });
+    if (s.months >= 1) u.m1 = 1;
+    return u;
+  }
+  function celebrate(icon, name, req){
+    var old = document.querySelector('.toast'); if (old) old.remove();
+    var t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role','status');
+    t.innerHTML = '<span class="e">'+icon+'</span><span><strong>'+name+'</strong><br>'+req+'</span>';
+    document.body.appendChild(t); setTimeout(function(){ t.remove(); }, 4500);
+    var set = ['✨','💖','⭐','🌈','🦄'], cx = innerWidth/2, cy = innerHeight*0.6;
+    for (var i=0;i<28;i++){
+      var s = document.createElement('span'); s.className = 'spark'; s.textContent = set[i%set.length];
+      var a = Math.random()*Math.PI*2, r = 90 + Math.random()*190;
+      s.style.left = cx+'px'; s.style.top = cy+'px';
+      s.style.setProperty('--dx', Math.cos(a)*r+'px'); s.style.setProperty('--dy', (Math.sin(a)*r-60)+'px');
+      document.body.appendChild(s);
+      (function(n){ setTimeout(function(){ n.remove(); }, 1500); })(s);
+    }
+  }
+  function announce(before){
+    var u = unlocked(stats(totals())), fresh = null;
+    ALL.forEach(function(b){ if (u[b.id] && !before[b.id]) fresh = b; });
+    if (fresh) celebrate(fresh.e, fresh.n, fresh.r);
+  }
+  function renderMilestones(s){
+    var u = unlocked(s), box = {s:$('b-streak'), d:$('b-dist'), m:$('b-month')}, n = 0;
+    box.s.innerHTML = ''; box.d.innerHTML = ''; box.m.innerHTML = '';
+    ALL.forEach(function(b){
+      var got = !!u[b.id], k = b.id.charAt(0); if (got) n++;
+      var cur = k === 's' ? 'best '+s.best+(s.best === 1 ? ' day' : ' days') : k === 'd' ? s.km+' km so far' : s.months+' done';
+      var el = document.createElement('button'); el.type = 'button'; el.className = 'badge '+(got ? 'got' : 'locked');
+      el.innerHTML = '<span class="e">'+b.e+'</span><span class="n">'+b.n+'</span><span class="r">'+b.r+(got ? '' : ' \u00b7 '+cur)+'</span>';
+      el.onclick = function(){ celebrate(b.e, b.n, b.r); };
+      box[k].appendChild(el);
+    });
+    $('ms-meta').textContent = n+' of '+ALL.length+' unlocked';
+  }
+
+  var now = new Date(), todayStr = iso(now);
+  function totals(){
+    var t = {};
+    walks.forEach(function(w){ t[w.date] = (t[w.date]||0) + w.min; });
+    return t;
+  }
+  function streak(t){
+    var d = new Date(now.getFullYear(), now.getMonth(), now.getDate()), n = 0;
+    if ((t[iso(d)]||0) < GOAL) d.setDate(d.getDate()-1);
+    while ((t[iso(d)]||0) >= GOAL){ n++; d.setDate(d.getDate()-1); }
+    return n;
+  }
+
+  function render(){
+    var t = totals(), tm = t[todayStr]||0;
+    $('today-label').textContent = now.toLocaleDateString(undefined,{weekday:'long',month:'long',day:'numeric'});
+    $('t-min').textContent = tm;
+    $('t-fill').style.width = Math.min(100, tm/GOAL*100)+'%';
+    $('t-msg').textContent = tm >= GOAL ? 'Goal met. Unicorn status unlocked \u2728' : tm ? (GOAL-tm)+' more minutes to hit today\u2019s goal.' : 'No walk logged yet. Your unicorn is waiting.';
+    var st = streak(t);
+    $('streak-meta').textContent = st ? st+'-day streak \u2728' : '';
+    $('s-streak').textContent = st;
+    renderMilestones(stats(t));
+
+    var y = now.getFullYear(), mo = now.getMonth(), dim = new Date(y, mo+1, 0).getDate(), first = new Date(y, mo, 1).getDay();
+    $('m-title').textContent = now.toLocaleDateString(undefined,{month:'long',year:'numeric'});
+    var hit = 0, mt = 0, cal = $('cal'); cal.innerHTML = '';
+    for (var i=0;i<first;i++){ cal.appendChild(document.createElement('span')); }
+    for (var d=1; d<=dim; d++){
+      var ds = iso(new Date(y,mo,d)), v = t[ds]||0, b = document.createElement('button');
+      b.type = 'button'; b.textContent = d; b.className = 'day';
+      if (v >= GOAL){ b.className += ' hit'; hit++; } else if (v > 0){ b.className += ' part'; }
+      mt += v;
+      if (ds > todayStr){ b.className += ' future'; b.disabled = true; }
+      if (ds === todayStr) b.className += ' today';
+      b.setAttribute('aria-label', ds+': '+v+' minutes');
+      (function(s){ b.onclick = function(){ openForm(s); $('today').scrollIntoView({behavior:'smooth'}); }; })(ds);
+      cal.appendChild(b);
+    }
+    $('s-days').textContent = hit;
+    var bn = $('banner');
+    if (hit === dim){ bn.hidden = false; bn.innerHTML = '<b>Challenge complete</b>You walked all '+dim+' days of '+now.toLocaleDateString(undefined,{month:'long'})+'.'; } else { bn.hidden = true; }
+    $('s-days-l').textContent = 'of '+now.getDate()+' days hit';
+    $('s-time').textContent = fmt(mt) || '0m';
+
+    var wk = $('week'); wk.innerHTML = '';
+    var start = new Date(now.getFullYear(), now.getMonth(), now.getDate()-now.getDay()), wtot = 0, days = 0, maxv = 60;
+    var vals = [];
+    for (var k=0;k<7;k++){ var dd = new Date(start); dd.setDate(start.getDate()+k); var vv = t[iso(dd)]||0; vals.push([dd,vv]); if (vv>maxv) maxv = vv; }
+    vals.forEach(function(p){
+      var ds = iso(p[0]), vv = p[1]; if (ds > todayStr) return;
+      wtot += vv; if (vv >= GOAL) days++;
+      var r = document.createElement('div'); r.className = 'row';
+      r.innerHTML = '<span>'+p[0].toLocaleDateString(undefined,{weekday:'short'})+'</span><div class="bar"><i class="'+(vv>=GOAL?'ok':'')+'" style="width:'+(vv/maxv*100)+'%"></i><b style="left:'+(GOAL/maxv*100)+'%"></b></div><span class="m">'+vv+'m</span>';
+      wk.appendChild(r);
+    });
+    $('w-meta').textContent = fmt(wtot)+' \u00b7 '+days+' goal days';
+
+    var ul = $('list'); ul.innerHTML = '';
+    var sorted = walks.slice().sort(function(a,b){ return a.date < b.date ? 1 : a.date > b.date ? -1 : b.id - a.id; }).slice(0,12);
+    if (!sorted.length){ ul.innerHTML = '<li class="empty">No walks yet. Log your first one above.</li>'; }
+    sorted.forEach(function(w){
+      var li = document.createElement('li');
+      var label = w.date === todayStr ? 'Today' : parse(w.date).toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'});
+      li.innerHTML = '<div><div class="d">'+label+'</div><div class="t">'+w.min+' min'+(w.km?' \u00b7 '+w.km+' km':'')+'</div></div>';
+      var x = document.createElement('button'); x.type = 'button'; x.textContent = 'Delete';
+      x.onclick = function(){ walks = walks.filter(function(o){ return o.id !== w.id; }); save(); render(); };
+      li.appendChild(x); ul.appendChild(li);
+    });
+  }
+
+  function openForm(ds){
+    $('f').hidden = false; $('open-btn').hidden = true; $('open-btn').setAttribute('aria-expanded','true');
+    $('f-date').value = ds || todayStr; $('f-min').focus();
+  }
+  function closeForm(){
+    $('f').hidden = true; $('open-btn').hidden = false; $('open-btn').setAttribute('aria-expanded','false');
+  }
+  $('open-btn').onclick = function(){ openForm(todayStr); };
+  $('cancel').onclick = closeForm;
+  $('f-date').value = todayStr; $('f-date').max = todayStr;
+  document.querySelectorAll('.chip').forEach(function(c){ c.onclick = function(){ $('f-min').value = c.dataset.m; }; });
+  $('f').onsubmit = function(e){
+    e.preventDefault();
+    var m = Math.round(+$('f-min').value), km = parseFloat($('f-km').value), ds = $('f-date').value || todayStr;
+    if (!m || m < 1) return;
+    var before = unlocked(stats(totals()));
+    walks.push({id: Date.now(), date: ds, min: m, km: km > 0 ? Math.round(km*10)/10 : 0});
+    save(); $('f-min').value = ''; $('f-km').value = ''; $('f-date').value = todayStr; render(); closeForm(); announce(before);
+  };
+  load(); render();
+})();
+</script>
+</body>
+</html>
